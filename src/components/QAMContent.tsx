@@ -1,11 +1,9 @@
 import { PanelSection, PanelSectionRow, Field, GamepadEvent, GamepadButton, showModal, ButtonItem, DropdownItem, ToggleField } from "decky-frontend-lib";
 import { VFC, useEffect, useMemo, useState } from "react";
 import { defaultUrl } from "../init";
-import { LAST_MENU_POSITION, SearchEngine, settingsManager } from "../classes/SettingsManager";
-import { readMenuEntries } from '../patches/menuPatch';
+import { SearchEngine, settingsManager } from "../classes/SettingsManager";
 import { ReorderableEntry, ReorderableList } from "./ReorderableListModified";
 import { ConfirmDeleteDefaultTabModal } from "./ConfrimationModals";
-import { EnhancedSelector } from './generic/EnhancedSelector';
 import { status } from '../pluginState';
 import { killBrowser, openBrowser, openUrl } from '../lib/utils';
 import { tabManager } from '../classes/TabManager';
@@ -13,25 +11,6 @@ import { Update, checkForUpdate, installUpdate, repo } from '../lib/updates';
 import { CustomSearchUrlModal } from './CustomSearchUrlModal';
 import { SiGithub, SiKofi } from "react-icons/si";
 import { SocialButton } from './SocialButton';
-
-/**
- * One option per spot between the entries you can see in the Steam menu. Entries a theme hides are skipped: Browser
- * goes above the next visible entry either way.
- */
-function readMenuPositionOptions() {
-    const entries = readMenuEntries()?.filter((entry) => entry.visible)
-    if (!entries?.length) {
-        // The menu couldn't be read: plain numbers for Steam's 8 entries
-        return [
-            ...Array.from({ length: 8 }, (_, i) => ({ data: i + 1, label: `${i + 1}` })),
-            { data: LAST_MENU_POSITION, label: '9' },
-        ]
-    }
-    return [
-        ...entries.map((entry, i) => ({ data: entry.position, label: `${i + 1}` })),
-        { data: LAST_MENU_POSITION, label: `${entries.length + 1}` },
-    ]
-}
 
 export const QAMContent: VFC = ({ }) => {
     const [isRunning, setIsRunning] = useState(status.running)
@@ -42,11 +21,6 @@ export const QAMContent: VFC = ({ }) => {
         return () => { closed = true }
     }, [])
     const tabCount = isRunning ? tabManager.tabHandlers.length : 0
-    // Read when the panel opens, so it matches the menu as it is now
-    const [menuPositionOptions] = useState(readMenuPositionOptions)
-    const [menuPosition, setMenuPosition] = useState(settingsManager.settings.menuPosition)
-    // A saved position above a hidden entry shows as the next visible spot, where Browser actually appears
-    const selectedMenuPosition = menuPositionOptions.find((option) => option.data >= menuPosition) ?? menuPositionOptions[menuPositionOptions.length - 1]
     const defaultTabItems = useMemo(() => {
         const items: ReorderableEntry<{ tab: string }>[] = []
         for (let i = 0; i < settingsManager.settings.defaultTabs.length; i++) {
@@ -180,23 +154,6 @@ export const QAMContent: VFC = ({ }) => {
                                 </div>}
                                 checked={!!settingsManager.settings.noTabBar}
                                 onChange={checked => settingsManager.setSetting('noTabBar', checked)}
-                            />
-                        </PanelSectionRow>
-                    </PanelSection>
-                    <PanelSection title='Menu Position' >
-                        <PanelSectionRow>
-                            <Field label={
-                                <div style={{ width: '100%' }}>
-                                    <EnhancedSelector
-                                        rgOptions={menuPositionOptions}
-                                        onChange={option => {
-                                            settingsManager.setSetting('menuPosition', option.data)
-                                            setMenuPosition(option.data)
-                                        }}
-                                        selectedOption={selectedMenuPosition.data}
-                                        fullWidth={true}
-                                    />
-                                </div>}
                             />
                         </PanelSectionRow>
                     </PanelSection>

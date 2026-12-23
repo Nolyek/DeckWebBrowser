@@ -7,6 +7,7 @@
 > - It's based on Jesse Bofill's plugin and on [Lexodeus's fixes](https://github.com/Lexodeus/DeckWebBrowser) for the new Steam client. The first-run warning and QR code windows use [GeorgeElRaed's fix](https://github.com/jessebofill/DeckWebBrowser/pull/44).
 > - **Most of the changes made in this fork were written with AI help.** Decky's plugin store doesn't accept AI-written code, so this version isn't in the store and has to be installed from its link.
 > - It's licensed under GPL-3.0, like the original.
+> - The Steam menu entry uses the shared menu module from [Steamcord](https://github.com/Necrosiak/Steamcord) by Necrosiak, so both plugins' entries sit together. That file is under the BSD-3-Clause license: see `LICENSES/Steamcord-BSD-3-Clause.txt`.
 
 ![Web browser screenshot of google front page](assets/screenshots/main.png)
 

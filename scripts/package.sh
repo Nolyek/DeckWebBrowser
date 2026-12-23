@@ -10,5 +10,6 @@ cp dist/index.js "out/$name/dist/"
 find dist -mindepth 1 -maxdepth 1 ! -name index.js -exec cp -r {} "out/$name/dist/" \;
 cp main.py plugin.json package.json README.md CHANGELOG.md LICENSE decky_plugin.pyi "out/$name/"
 cp defaults/client.js "out/$name/"
+cp -r LICENSES "out/$name/"
 (cd out && zip -qr "$name.zip" "$name")
 echo "out/$name.zip"

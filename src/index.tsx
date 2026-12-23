@@ -5,7 +5,8 @@ import { PluginIcon } from "./components/native-components/PluginIcon";
 import { appendStyles } from "./components/styling";
 import { TabbedBrowser } from "./components/TabbedBrowser";
 import { tabManager } from "./classes/TabManager";
-import { patchMenu } from "./patches/menuPatch";
+import { registerSteamMenu } from "./steamMenu";
+import { BrowserMenuIcon, BrowserMenuLabel } from "./components/BrowserMenuEntry";
 import { settingsManager } from "./classes/SettingsManager";
 import { favoritesManager } from "./classes/FavoritesManager";
 import { patchSearchBar, searchBarState, unpatchSearchBar } from "./patches/searchBarPatch";
@@ -25,15 +26,20 @@ export default definePlugin((serverApi: ServerAPI) => {
     initApi();
 
     serverApi.routerHook.addRoute(routePath, () => { return <TabbedBrowser tabManager={tabManager} /> })
-    // Wait for the saved menu position: the backend can take a few seconds to answer after a reload
     let unloaded = false
     ;(async () => {
         for (let t = 0; !unloaded && !getSPWindow() && t < 60000; t += 500) await sleep(500)
         if (!unloaded) appendStyles(getSPWindow())
     })()
-    let unpatchMenu = () => { }
-    const patchMenuWhenReady = () => { if (!unloaded) unpatchMenu = patchMenu() }
-    settingsManager.settingsLoad!.then(patchMenuWhenReady, patchMenuWhenReady)
+    // Shared with Steamcord, which uses order 10, so Browser comes right after it
+    const unregisterMenu = registerSteamMenu({
+        id: 'webbrowser',
+        route: routePath,
+        // The menu renders any label; the shared module's type says string only because its other users pass one
+        label: <BrowserMenuLabel label='Browser' /> as unknown as string,
+        icon: <BrowserMenuIcon />,
+        order: 20,
+    })
     patchSearchBar()
     const unregisterOnResume = registerForOnResumeFromSuspend(patchSearchBar).unregister
     const unregisterForAppLifetime = SteamClient.GameSessions.RegisterForAppLifetimeNotifications(patchSearchBar).unregister
@@ -45,7 +51,7 @@ export default definePlugin((serverApi: ServerAPI) => {
         onDismount() {
             serverApi.routerHook.removeRoute(routePath);
             unloaded = true
-            unpatchMenu()
+            unregisterMenu()
             unpatchSearchBar()
             unregisterOnResume()
             unregisterForAppLifetime()
