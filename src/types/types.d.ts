@@ -62,4 +62,5 @@ const enum BrowserInputSupport {
 type NavNode = {
     BTakeFocus: (source?: number) => boolean;
     BChildTakeFocus: (source?: number) => boolean;
+    BFocusWithin?: () => boolean;
 }

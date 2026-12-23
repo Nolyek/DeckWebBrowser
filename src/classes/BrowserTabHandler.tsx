@@ -88,11 +88,13 @@ export default class BrowserTabHandler {
                 switch (evt.detail.button) {
                     case GamepadButton.REAR_LEFT_LOWER:
                         //previous link
+                        this.focusPage()
                         backendService.sendKey(id, 'Tab', true)
                         break
 
                     case GamepadButton.REAR_RIGHT_LOWER:
                         //next link
+                        this.focusPage()
                         backendService.sendKey(id, 'Tab')
                         break
 
@@ -198,6 +200,11 @@ export default class BrowserTabHandler {
 
     takeFocus() {
         this.navNode?.BTakeFocus(3)
+    }
+
+    /** Moves Steam's focus into the page, if it's on the tab bar, so that A acts on what R5 / L5 highlighted. */
+    focusPage() {
+        if (!this.navNode?.BFocusWithin?.()) this.takeFocus()
     }
 
 }
