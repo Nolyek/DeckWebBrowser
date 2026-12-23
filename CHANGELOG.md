@@ -1,16 +1,16 @@
 # Changelog
 
-## 1.5.1-rc.5 (release candidate)
+## 1.5.1-rc.6 (release candidate)
 
 ### Fixes
 
 - The Browser and Steamcord menu entries come back on their own if the shared menu gave up looking for Steam's menu, which could happen when Decky reloaded every plugin while its settings were open.
-- A on a website's text box opens the keyboard again after B closed it.
+- A on a website's text box opens the keyboard again after B closed it, also when R5 / L5 reached the text box from the tab bar.
 - R5 / L5 move to the next / previous link again. The keys now go straight to the page, not to whatever part of Steam has focus.
 
 ### Changed
 
-- Tabs look like browser tabs: lined up from the left next to the LB icon, rounded at the top, with the selected tab lighter and a blue line on the focused one.
+- Tabs look like browser tabs: lined up from the left next to the LB icon, rounded at the top, with the selected tab lighter and a blue line on the focused one, and clear of the L1 / R1 icons.
 - The Steam menu entry now uses Steamcord's shared menu module, so Browser sits next to Steamcord and the two plugins don't patch the menu separately. It still shows the tab count and glows while the browser is open. Its position follows Steamcord's menu position setting, so the browser's own Menu Position setting and the menu entry's Kill Browser button are gone (Kill Browser is still in Quick Access).
 
 ## 1.5.0
