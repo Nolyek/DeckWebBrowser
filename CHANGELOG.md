@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.1-rc.7 (release candidate)
+## 1.5.1 (2026-12-23)
 
 ### Fixes
 
