@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.1-rc.4 (release candidate)
+## 1.5.1-rc.5 (release candidate)
 
 ### Fixes
 
@@ -10,6 +10,7 @@
 
 ### Changed
 
+- Tabs look like browser tabs: lined up from the left next to the LB icon, rounded at the top, with the selected tab lighter and a blue line on the focused one.
 - The Steam menu entry now uses Steamcord's shared menu module, so Browser sits next to Steamcord and the two plugins don't patch the menu separately. It still shows the tab count and glows while the browser is open. Its position follows Steamcord's menu position setting, so the browser's own Menu Position setting and the menu entry's Kill Browser button are gone (Kill Browser is still in Quick Access).
 
 ## 1.5.0
