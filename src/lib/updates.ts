@@ -19,15 +19,23 @@ export interface Update {
     pageUrl: string
 }
 
-const versionParts = (version: string) => version.replace(/^v/, '').split(/[.-]/).map(part => parseInt(part) || 0)
+const numbers = (text: string) => text.split('.').map(part => parseInt(part) || 0)
 
-export const isNewer = (candidate: string, current: string) => {
-    const a = versionParts(candidate)
-    const b = versionParts(current)
+const compareNumbers = (a: number[], b: number[]) => {
     for (let i = 0; i < Math.max(a.length, b.length); i++) {
-        if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0)
+        if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) - (b[i] ?? 0)
     }
-    return false
+    return 0
+}
+
+/** Whether candidate is a later version. A pre-release such as 1.5.1-rc.1 comes before 1.5.1, as in semantic versioning. */
+export const isNewer = (candidate: string, current: string) => {
+    const [aCore, aPre = ''] = candidate.replace(/^v/, '').split(/-(.*)/)
+    const [bCore, bPre = ''] = current.replace(/^v/, '').split(/-(.*)/)
+    const core = compareNumbers(numbers(aCore), numbers(bCore))
+    if (core !== 0) return core > 0
+    if (!aPre || !bPre) return !aPre && !!bPre
+    return compareNumbers(numbers(aPre.replace(/^\D+/, '')), numbers(bPre.replace(/^\D+/, ''))) > 0
 }
 
 export const readRelease = (release: any, current: string): Update | undefined => {
