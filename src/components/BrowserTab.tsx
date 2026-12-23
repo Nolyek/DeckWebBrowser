@@ -4,6 +4,24 @@ import { BrowserContainer } from "./native-components/BrowserContainer";
 import { TabManager } from "../classes/TabManager";
 import { BrowserMountAnimationContext } from "./TabbedBrowser";
 import { browserClasses } from '../lib/staticClasses';
+import { backendService } from '../classes/BackendService';
+
+// Runs inside the page, so it can't use anything from outside its own body
+const pageHasTextFieldFocused = () => {
+    const element: any = document.activeElement
+    if (!element || element.disabled || element.readOnly) return false
+    if (element.isContentEditable || element.tagName === 'TEXTAREA') return true
+    return element.tagName === 'INPUT' && !/^(button|submit|reset|checkbox|radio|range|color|file|image|hidden)$/i.test(element.type)
+}
+
+const isTextFieldFocused = async (tabId: string) => {
+    try {
+        const res: any = await backendService.runInTarget(tabId, pageHasTextFieldFocused)
+        return res?.success && res.result?.result?.result?.value === true
+    } catch {
+        return false
+    }
+}
 
 interface BrowserTabProps {
     browser: any
@@ -37,8 +55,13 @@ export const BrowserTab: VFC<BrowserTabProps> = (props: BrowserTabProps) => {
             }}
 
             //A button
-            onOKButton={(evt: GamepadEvent) => {
+            onOKButton={async (evt: GamepadEvent) => {
                 if (browser.m_gamepadBridge.GetGameInputSupportLevel().Value !== BrowserInputSupport.Full) {
+                    // On a text field, open the keyboard again (after B closed it) instead of pressing Enter
+                    if (await isTextFieldFocused(tabId)) {
+                        browser.m_refKeyboard.ShowVirtualKeyboard()
+                        return
+                    }
                     SteamClient.Input.ControllerKeyboardSetKeyState(88, true)
                     SteamClient.Input.ControllerKeyboardSetKeyState(88, false)
                 }
