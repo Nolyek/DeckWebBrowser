@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.5.1-rc.2 (release candidate)
+## 1.5.1-rc.3 (release candidate)
 
 ### Fixes
 
+- A on a website's text box opens the keyboard again after B closed it.
 - R5 / L5 move to the next / previous link again. The keys now go straight to the page, not to whatever part of Steam has focus.
 
 ### Changed
