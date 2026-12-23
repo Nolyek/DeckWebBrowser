@@ -52,3 +52,14 @@ decky_plugin.py
 /.vscode/tasks.json
 # Release zips
 out/
+
+# Local notes and reference copies: they hold the Steam Machine's network address
+WEB-BROWSER-PLUS-PLAN.md
+dwb-reference/
+*.patch
+# Other local settings and keys
+.env.*
+id_rsa*
+id_ed25519*
+*.pem
+*.key
