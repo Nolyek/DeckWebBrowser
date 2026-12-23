@@ -1,6 +1,6 @@
 {
     "name": "decky-webbrowser",
-    "version": "1.5.1-rc.3",
+    "version": "1.5.1-rc.4",
     "description": "A decky loader web browser plugin for the Steam Deck",
     "scripts": {
         "build": "shx rm -rf dist && rollup -c",

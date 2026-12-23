@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.5.1-rc.3 (release candidate)
+## 1.5.1-rc.4 (release candidate)
 
 ### Fixes
 
+- The Browser and Steamcord menu entries come back on their own if the shared menu gave up looking for Steam's menu, which could happen when Decky reloaded every plugin while its settings were open.
 - A on a website's text box opens the keyboard again after B closed it.
 - R5 / L5 move to the next / previous link again. The keys now go straight to the page, not to whatever part of Steam has focus.
 
