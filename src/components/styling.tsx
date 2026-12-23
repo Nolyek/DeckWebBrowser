@@ -43,6 +43,45 @@ export const BrowserStyling: VFC<{}> = () => {
     .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.FixCenterAlignScroll} {
         padding: ${tabBarPadding}px 0px;
     }
+    ${gamepadTabbedPageClasses?.Tab ? `
+    /* Browser-style tabs: lined up from the left next to the LB icon, rounded at the top, the selected one lighter */
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.TabRowTabs} {
+        align-items: flex-end;
+        gap: 2px;
+        justify-content: flex-start !important;
+    }
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.TabRow},
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.TabsRowScroll},
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.FixCenterAlignScroll} {
+        justify-content: flex-start !important;
+    }
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.TabRowSpacer} {
+        flex: 0 0 0 !important;
+        min-width: 0 !important;
+    }
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.Tab} {
+        border-radius: 8px 8px 0 0 !important;
+        background: #15181d !important;
+        color: #9aa3ad !important;
+        border: none !important;
+        border-top: 2px solid transparent !important;
+        box-shadow: none !important;
+        margin: 0 1px !important;
+        min-width: 120px;
+        max-width: 240px;
+    }
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.Tab} .${gamepadTabbedPageClasses.TabTitle} {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.Tab}.${gamepadTabbedPageClasses.Selected} {
+        background: #2a2f38 !important;
+        color: #fff !important;
+    }
+    .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.Tab}.gpfocus {
+        border-top-color: #1a9fff !important;
+    }` : ''}
     .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.TabContentsScroll} {
         bottom: var(--gamepadui-current-footer-height);
         padding: 0;
