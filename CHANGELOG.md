@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.5.1-rc.6 (release candidate)
+## 1.5.1-rc.7 (release candidate)
 
 ### Fixes
 
+- Select focuses the address bar again after the plugin was installed or updated from Decky's settings. The address bar is set up again when the browser opens if that failed while the plugin loaded.
 - The Browser and Steamcord menu entries come back on their own if the shared menu gave up looking for Steam's menu, which could happen when Decky reloaded every plugin while its settings were open.
 - A on a website's text box opens the keyboard again after B closed it, also when R5 / L5 reached the text box from the tab bar.
 - R5 / L5 move to the next / previous link again. The keys now go straight to the page, not to whatever part of Steam has focus.
