@@ -1,6 +1,6 @@
 import { backendService } from "./classes/BackendService";
 import { tabManager } from "./classes/TabManager";
-import { SP_Window } from "./init"
+import { getSPWindow } from "./init"
 import { tabContentRealY } from "./components/styling"
 
 type FakeMouseEvtType = 'down' | 'move' | 'up'

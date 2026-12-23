@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.0
+
+First version of the Web Browser Plus fork, based on Lexodeus's 1.4.3-4.
+
+### Added
+
+- An **Open Browser** button in Quick Access that shows how many tabs are open.
+- An **Update** button in Quick Access when there's a new release.
+- **Add to Default Tabs** asks first, and won't add a page twice.
+- The address bar follows links and tab switches.
+
+### Fixes
+
+- The browser opens even if Steam loaded the plugin before its own window was ready.
+- The first-run warning and QR code windows are no longer blank (by GeorgeElRaed).
+- L4 no longer fails on a tab with nothing to go back to.
+- The footer names the right buttons for L4, R4, L5 and R5.
+
 ## 1.4.3-4 (2026-12-21)
 
 ### Fixes

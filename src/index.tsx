@@ -1,5 +1,5 @@
-import { definePlugin, ServerAPI, staticClasses } from "decky-frontend-lib";
-import { routePath, SP_Window } from "./init";
+import { definePlugin, ServerAPI, sleep, staticClasses } from "decky-frontend-lib";
+import { getSPWindow, pluginName, routePath } from "./init";
 import { QAMContent } from "./components/QAMContent";
 import { PluginIcon } from "./components/native-components/PluginIcon";
 import { appendStyles } from "./components/styling";
@@ -24,10 +24,13 @@ export default definePlugin((serverApi: ServerAPI) => {
     favoritesManager.init()
     initApi();
 
-    appendStyles(SP_Window)
     serverApi.routerHook.addRoute(routePath, () => { return <TabbedBrowser tabManager={tabManager} /> })
     // Wait for the saved menu position: the backend can take a few seconds to answer after a reload
     let unloaded = false
+    ;(async () => {
+        for (let t = 0; !unloaded && !getSPWindow() && t < 60000; t += 500) await sleep(500)
+        if (!unloaded) appendStyles(getSPWindow())
+    })()
     let unpatchMenu = () => { }
     const patchMenuWhenReady = () => { if (!unloaded) unpatchMenu = patchMenu() }
     settingsManager.settingsLoad!.then(patchMenuWhenReady, patchMenuWhenReady)
@@ -36,7 +39,7 @@ export default definePlugin((serverApi: ServerAPI) => {
     const unregisterForAppLifetime = SteamClient.GameSessions.RegisterForAppLifetimeNotifications(patchSearchBar).unregister
     const unregisterForAppOvelay = SteamClient.Overlay.RegisterForOverlayActivated(() => { if (searchBarState.useFallbackSearch) patchSearchBar() }).unregister;
     return {
-        title: <div className={staticClasses.Title}>Web Browser</div>,
+        title: <div className={staticClasses.Title}>{pluginName}</div>,
         content: <QAMContent />,
         icon: <PluginIcon size='1em' />,
         onDismount() {

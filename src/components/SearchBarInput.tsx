@@ -19,10 +19,16 @@ export const SearchBarInput: VFC<SearchInputProps> = ({ tabManager }) => {
     const ref = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
-        try {
-            const url = tabManager.getActiveTabUrlRequested()
-            setValue(url)
-        } catch {}
+        const showCurrentUrl = () => {
+            try {
+                setValue(tabManager.getActiveTabUrlRequested())
+            } catch { }
+        }
+        showCurrentUrl()
+        if (isFocused) return
+        // Follow links and tab switches, but never while the user is typing
+        const timer = setInterval(showCurrentUrl, 1000)
+        return () => clearInterval(timer)
     }, [isFocused])
 
     const addBackgroundClass = useCallback((isFocused: boolean) => {

@@ -103,7 +103,8 @@ export default class BrowserTabHandler {
                     case GamepadButton.TRIGGER_LEFT:
                     case GamepadButton.REAR_LEFT_UPPER:
                         //page back
-                        if (browser.m_URLRequested !== browser.m_history.entries[1].url) {
+                        // entry 0 is the id page every tab starts on, so 1 is the first real page
+                        if ((browser.m_history?.index ?? 2) > 1) {
                             browser.m_browserView.GoBack()
                         }
                         break
@@ -124,10 +125,10 @@ export default class BrowserTabHandler {
             },
             onOKActionDescription: '',
             actionDescriptionMap: {
-                [GamepadButton.REAR_LEFT_UPPER]: 'Tab',
-                [GamepadButton.REAR_RIGHT_UPPER]: 'Shift Tab',
-                [GamepadButton.REAR_LEFT_LOWER]: 'Pg Back',
-                [GamepadButton.REAR_RIGHT_LOWER]: 'Pg Forward',
+                [GamepadButton.REAR_LEFT_UPPER]: 'Pg Back',
+                [GamepadButton.REAR_RIGHT_UPPER]: 'Pg Forward',
+                [GamepadButton.REAR_LEFT_LOWER]: 'Prev Link',
+                [GamepadButton.REAR_RIGHT_LOWER]: 'Next Link',
                 [GamepadButton.SELECT]: 'Search',
             },
             onCancelActionDescription: 'Back',

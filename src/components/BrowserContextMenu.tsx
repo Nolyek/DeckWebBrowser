@@ -8,10 +8,11 @@ import { TabManager } from "../classes/TabManager";
 import { structureMappingFn } from "../classes/StructureController";
 import { ConfirmFavoriteDeleteModal } from "./ConfrimationModals";
 import { settingsManager } from "../classes/SettingsManager";
-import { routePath } from "../init";
+import { defaultUrl, routePath } from "../init";
 import { status } from '../pluginState';
 import { rerenderBrowser } from './TabbedBrowser';
 import { classes } from '../lib/staticClasses';
+import { isDefaultTab } from '../lib/defaultTabs';
 
 type SubemenuProps = MenuItemProps & MenuGroupProps
 
@@ -152,6 +153,8 @@ export const BrowserContextMenu: VFC<BrowserContextMenuProps> = ({ menu, tabMana
         favoritesManager.map(formatFavoriteListMenu, [tabManager, menu]) :
         <MenuGroup label='Favorites' disabled={true} />
 
+    const activeTabUrl = tabManager.getActiveTabUrlRequested()
+    const alreadyDefaultTab = isDefaultTab(activeTabUrl, settingsManager.settings.defaultTabs, settingsManager.settings.homeUrl || defaultUrl)
     const activeTabHasTarget = tabManager.getActiveTabHandler().hasTarget
 
     return (
@@ -212,13 +215,29 @@ export const BrowserContextMenu: VFC<BrowserContextMenuProps> = ({ menu, tabMana
                 Set as Home Page
             </MenuItem >
             <MenuItem
-                disabled={!settingsManager.settingsLoaded}
+                disabled={!settingsManager.settingsLoaded || alreadyDefaultTab}
                 onClick={() => {
-                    settingsManager.settings.defaultTabs.push(tabManager.getActiveTabUrlRequested())
-                    settingsManager.saveSetting('defaultTabs')
+                    const closeModal = () => { }
+                    showModal(
+                        <ConfirmModal
+                            strTitle='Open this page every time the browser starts?'
+                            strOKButtonText='Add'
+                            strCancelButtonText='Cancel'
+                            onOK={() => {
+                                closeModal()
+                                settingsManager.setSetting('defaultTabs', [...settingsManager.settings.defaultTabs, activeTabUrl])
+                            }}
+                            onCancel={closeModal}
+                            closeModal={closeModal}
+                        >
+                            <div style={{ height: 15 }}>
+                                <Marquee play={true}>{activeTabUrl}</Marquee>
+                            </div>
+                        </ConfirmModal>
+                    )
                 }}
             >
-                Add to Default Tabs
+                {alreadyDefaultTab ? 'In Default Tabs' : 'Add to Default Tabs'}
             </MenuItem>
             <div className={gamepadContextMenuClasses.ContextMenuSeparator} />
             <MenuItem onClick={() => {

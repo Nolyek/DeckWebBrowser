@@ -1,5 +1,5 @@
 import { PanelSection, PanelSectionRow, Field, GamepadEvent, GamepadButton, showModal, ButtonItem, DropdownItem, ToggleField } from "decky-frontend-lib";
-import { VFC, useMemo, useState } from "react";
+import { VFC, useEffect, useMemo, useState } from "react";
 import { defaultUrl } from "../init";
 import { LAST_MENU_POSITION, SearchEngine, settingsManager } from "../classes/SettingsManager";
 import { readMenuEntries } from '../patches/menuPatch';
@@ -7,7 +7,9 @@ import { ReorderableEntry, ReorderableList } from "./ReorderableListModified";
 import { ConfirmDeleteDefaultTabModal } from "./ConfrimationModals";
 import { EnhancedSelector } from './generic/EnhancedSelector';
 import { status } from '../pluginState';
-import { killBrowser, openUrl } from '../lib/utils';
+import { killBrowser, openBrowser, openUrl } from '../lib/utils';
+import { tabManager } from '../classes/TabManager';
+import { Update, checkForUpdate, installUpdate, repo } from '../lib/updates';
 import { CustomSearchUrlModal } from './CustomSearchUrlModal';
 import { SiGithub, SiKofi } from "react-icons/si";
 import { SocialButton } from './SocialButton';
@@ -33,6 +35,13 @@ function readMenuPositionOptions() {
 
 export const QAMContent: VFC = ({ }) => {
     const [isRunning, setIsRunning] = useState(status.running)
+    const [update, setUpdate] = useState<Update | undefined>()
+    useEffect(() => {
+        let closed = false
+        checkForUpdate().then(found => { if (!closed) setUpdate(found) })
+        return () => { closed = true }
+    }, [])
+    const tabCount = isRunning ? tabManager.tabHandlers.length : 0
     // Read when the panel opens, so it matches the menu as it is now
     const [menuPositionOptions] = useState(readMenuPositionOptions)
     const [menuPosition, setMenuPosition] = useState(settingsManager.settings.menuPosition)
@@ -61,6 +70,18 @@ export const QAMContent: VFC = ({ }) => {
 
     return (
         <>
+            <PanelSection>
+                <PanelSectionRow>
+                    <ButtonItem layout='below' onClick={openBrowser}>
+                        {tabCount ? `Open Browser (${tabCount} ${tabCount === 1 ? 'tab' : 'tabs'})` : 'Open Browser'}
+                    </ButtonItem>
+                </PanelSectionRow>
+                {update && <PanelSectionRow>
+                    <ButtonItem layout='below' description={`You have ${update.current}`} onClick={() => installUpdate(update)}>
+                        Update to {update.latest}
+                    </ButtonItem>
+                </PanelSectionRow>}
+            </PanelSection>
             {!settingsManager.settingsLoaded ?
                 (<PanelSection title='Loading Settings'>
                     <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -197,11 +218,11 @@ export const QAMContent: VFC = ({ }) => {
                         Kill Browser
                     </ButtonItem>
                 </PanelSectionRow>
-                <SocialButton icon={<SiGithub />} url='https://github.com/jessebofill/DeckWebBrowser#readme' minHeight='40px'>
+                <SocialButton icon={<SiGithub />} url={`https://github.com/${repo || 'jessebofill/DeckWebBrowser'}#readme`} minHeight='40px'>
                     Plugin GitHub
                 </SocialButton>
                 <SocialButton icon={<SiKofi />} url='https://ko-fi.com/jessebofill' minHeight='40px'>
-                    Kofi
+                    Original author's Kofi
                 </SocialButton>
             </PanelSection>
         </>

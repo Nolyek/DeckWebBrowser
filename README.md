@@ -1,9 +1,12 @@
-<h1 align="center">Web Browser for Steam Deck</h1>
+<h1 align="center">Web Browser Plus for Steam Deck and Steam Machine</h1>
 
-<div align="center">A multifeatured web browser integegrated into the Steam Deck's game mode UI!</div>
-
-<div align="center"><sub>Find it in the <a href="https://wiki.deckbrew.xyz/en/user-guide/plugin-store">Decky Loader store</a></sub></div>
+<div align="center">A fork of <a href="https://github.com/jessebofill/DeckWebBrowser">Web Browser</a> by Jesse Bofill, kept working on the new Steam client</div>
 <br>
+
+> **About this fork**
+> - It's based on Jesse Bofill's plugin and on [Lexodeus's fixes](https://github.com/Lexodeus/DeckWebBrowser) for the new Steam client. The first-run warning and QR code windows use [GeorgeElRaed's fix](https://github.com/jessebofill/DeckWebBrowser/pull/44).
+> - **Most of the changes made in this fork were written with AI help.** Decky's plugin store doesn't accept AI-written code, so this version isn't in the store and has to be installed from its link.
+> - It's licensed under GPL-3.0, like the original.
 
 ![Web browser screenshot of google front page](assets/screenshots/main.png)
 
@@ -65,7 +68,7 @@ The browser makes use of the Steam Deck's controls to perform it's main tasks an
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r4-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/r4-dark.svg"><img height="16px" alt="R4 Button:" title="R4 Button" src="assets/button-icons/r4-dark.svg"></picture> Page back/ forward
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/l5-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/l5-dark.svg"><img height="16px" alt="L5 Button" title="L5 Button" src="assets/button-icons/l5-dark.svg"></picture> /
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r5-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/r5-dark.svg"><img height="16px" alt="R5 Button:" title="R5 Button" src="assets/button-icons/r5-dark.svg"></picture> "Tab" key/ "Shift" + "Tab" key (selects previous/ next element on page)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/r5-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/r5-dark.svg"><img height="16px" alt="R5 Button:" title="R5 Button" src="assets/button-icons/r5-dark.svg"></picture> "Shift" + "Tab" key/ "Tab" key (selects previous/ next element on page)
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_up-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/dpad_up-dark.svg"><img height="16px" alt="D Pad Up" title="D Pad Up" src="assets/button-icons/dpad_up-dark.svg"></picture> /
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/button-icons/dpad_down-light.svg"><source media="(prefers-color-scheme: light)" srcset="assets/button-icons/dpad_down-dark.svg"><img height="16px" alt="D Pad Down:" title="D Pad Down" src="assets/button-icons/dpad_down-dark.svg"></picture> "Page Up"/ "Page Down" key
@@ -94,6 +97,24 @@ A custom solution is implemented in order to support microphone access. This fea
 Note: If a page says "micphone access denied" without showing showing the user prompt first, simply refresh the page and the prompt should now work when the page requests access again. 
 
 ## Installation
-This plugin is installed through [Decky Loader](https://wiki.deckbrew.xyz/en/user-guide/home). Just search/ find "Web Browser" in the Decky Loader store front. See "Using the Store" for details [here](https://wiki.deckbrew.xyz/en/user-guide/plugin-store)
+You need [Decky Loader](https://wiki.deckbrew.xyz/en/user-guide/install).
 
-Decky Loader - [Installation](https://wiki.deckbrew.xyz/en/user-guide/install)/ [Github](https://github.com/SteamDeckHomebrew/decky-loader)
+1. **Uninstall the original Web Browser plugin.** Both use the same page inside Steam, so they can't run together.
+2. In Decky's settings, turn on **Developer mode**.
+3. On the **Developer** tab, enter the address of `WebBrowserPlus.zip` from this repository's latest release and press **Install**. It ends in `/releases/latest/download/WebBrowserPlus.zip`.
+
+When there's a new version, an **Update** button appears in the plugin's Quick Access panel.
+
+### Keeping your settings from the original
+Run this in desktop mode before you open the browser for the first time:
+
+```bash
+sudo cp -aT ~/homebrew/settings/DeckWebBrowser ~/homebrew/settings/WebBrowserPlus
+sudo systemctl restart plugin_loader
+```
+
+## Making a release
+1. Change `version` in `package.json` and add the changes to `CHANGELOG.md`.
+2. Commit, then push a matching tag, for example `git tag v1.5.0 && git push origin v1.5.0`.
+
+GitHub builds the plugin and attaches the zip to a new release.

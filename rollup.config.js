@@ -7,6 +7,7 @@ import { defineConfig } from 'rollup';
 import importAssets from 'rollup-plugin-import-assets';
 
 import { name } from "./plugin.json";
+import { version } from "./package.json";
 
 export default defineConfig({
     input: './src/index.tsx',
@@ -18,6 +19,10 @@ export default defineConfig({
         replace({
             preventAssignment: false,
             'process.env.NODE_ENV': JSON.stringify('production'),
+            __PLUGIN_NAME__: JSON.stringify(name),
+            __PLUGIN_VERSION__: JSON.stringify(version),
+            // Set by GitHub Actions. Builds made anywhere else don't check for updates.
+            __PLUGIN_REPO__: JSON.stringify(process.env.GITHUB_REPOSITORY ?? ''),
         }),
         importAssets({
             include: ['**/*.ttf', '**/*.jpg', '**/*.jpeg', '**/*.png'],

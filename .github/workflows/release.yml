@@ -1,0 +1,39 @@
+name: Release
+# Push a tag such as v1.5.0 to build the plugin and attach WebBrowserPlus.zip to a new release.
+# "Run workflow" only builds, and leaves the zip on the run's page for testing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Check that the tag matches package.json
+        if: github.ref_type == 'tag'
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - name: Package
+        run: bash scripts/package.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WebBrowserPlus-build
+          path: out/WebBrowserPlus.zip
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/WebBrowserPlus.zip --verify-tag --generate-notes

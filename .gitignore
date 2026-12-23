@@ -50,3 +50,5 @@ backend/out
 decky_plugin.py
 /decky-loader-main
 /.vscode/tasks.json
+# Release zips
+out/

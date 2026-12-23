@@ -25,6 +25,13 @@ export function playUISound(path: SFXPath) {
 export function addClasses(...strings: any[]) {
     return strings.filter(string => string).join(' ');
 }
+
+/** Goes back to the open tabs, or starts the browser with the default ones. */
+export const openBrowser = () => {
+    Router.CloseSideMenus();
+    if (window.location.pathname !== '/routes' + routePath) Router.Navigate(routePath);
+};
+
 export const openUrl = (url: string, inNewtab?: boolean, autoKill = false) => {
     if (!status.running) {
         status.running = true;

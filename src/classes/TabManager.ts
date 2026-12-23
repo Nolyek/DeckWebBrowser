@@ -1,5 +1,5 @@
 import { Logger } from "../lib/log"
-import { defaultUrl, windowRouter } from "../init"
+import { defaultUrl, getWindowRouter } from "../init"
 import BrowserTabHandler, { MicAccess, MicAccessChangeEvent, OnCancelType } from "./BrowserTabHandler"
 import isURL from "validator/lib/isURL"
 import { v4 as uuidv4 } from "uuid"
@@ -13,8 +13,6 @@ export class TabManager {
     tabHandlers: BrowserTabHandler[]
     fallbackUrl: string
     browserViewName: string
-    windowRouter: any
-    headerStore: any
     activeTab: string
     onNewTab?: () => void
     onCloseTab?: () => void
@@ -22,20 +20,26 @@ export class TabManager {
     loadTabPromise: Promise<void> | undefined
     eventTarget = new EventTarget()
     wsm?: WSManager
-    constructor(defaultUrl: string, windowRouter: any) {
+    constructor(defaultUrl: string) {
         this.fallbackUrl = defaultUrl
         this.browserViewName = 'TabbedWebBrowser'
         this.tabHandlers = []
-        this.windowRouter = windowRouter
-        this.headerStore = windowRouter?.HeaderStore
         this.activeTab = ""
         this.defaultSearchEngine = SearchEngine.GOOGLE
+    }
+
+    get headerStore(): any {
+        return getWindowRouter()?.HeaderStore
     }
 
     createTab = async (Url?: string, onCancelType = OnCancelType.NONE) => {
         const id = uuidv4()
         const url = (Url && Url !== 'home') ? Url : (settingsManager.settings.homeUrl || this.fallbackUrl)
-        const browser = this.windowRouter?.CreateBrowserView(this.browserViewName)
+        const browser = getWindowRouter()?.CreateBrowserView(this.browserViewName)
+        if (!browser) {
+            tmLogger.error("Steam's main window isn't ready, so the tab couldn't be created.")
+            return
+        }
         browser.LoadURL(`data:text/plain,${id}`)
         const tabHandler = new BrowserTabHandler(id, browser, this, onCancelType)
         this.tabHandlers.push(tabHandler)
@@ -248,4 +252,4 @@ function waitForUniqueUriLoad(browser: any, id: string) {
     })])
 }
 
-export const tabManager = new TabManager(defaultUrl, windowRouter)
+export const tabManager = new TabManager(defaultUrl)
