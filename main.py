@@ -27,6 +27,9 @@ settingManagers = {
 }
 
 tabs: Dict[str, Tab] = {}
+
+# Keys the controller can send to a page, with their Windows virtual key codes
+PAGE_KEYS = {'Tab': 9, 'Enter': 13, 'PageUp': 33, 'PageDown': 34, 'ArrowLeft': 37, 'ArrowRight': 39}
 class Plugin:
     async def _main(self):
         decky_plugin.logger.info("Starting Plugin")
@@ -132,7 +135,27 @@ class Plugin:
         decky_plugin.logger.info(f'Target {tab.ws_url} no longer exists, will not reconnect ')
         
     async def execute_in_target(self, frontendId, code, run_async=False):
-        return await tabs[frontendId].evaluate_js(code, run_async)
+        tab = tabs[frontendId]
+        # Reuse the tab's open connection. By default evaluate_js opens a second one on the same Tab and closes it
+        # afterwards, which leaves the tab pointing at a closed connection.
+        ws = getattr(tab, 'websocket', None)
+        if ws is not None and not ws.closed:
+            return await tab.evaluate_js(code, run_async, False)
+        return await tab.evaluate_js(code, run_async)
+
+    async def send_key(self, frontendId, key, shift=False):
+        """Presses a key in the page itself. Steam's controller keyboard types into whatever Steam has focused,
+        which is often Steam's own interface instead of the page."""
+        tab = tabs.get(frontendId)
+        ws = getattr(tab, 'websocket', None)
+        if ws is None or ws.closed:
+            raise RuntimeError(f'The connection to tab {frontendId} is not open')
+        vk = PAGE_KEYS[key]
+        base = {'key': key, 'code': key, 'windowsVirtualKeyCode': vk, 'nativeVirtualKeyCode': vk, 'modifiers': 8 if shift else 0}
+        # Enter needs its text so that pages see a key press, not only key down and up
+        down = {'type': 'keyDown', 'text': '\r', **base} if key == 'Enter' else {'type': 'rawKeyDown', **base}
+        for params in (down, {'type': 'keyUp', **base}):
+            await tab._send_devtools_cmd({'method': 'Input.dispatchKeyEvent', 'params': params}, False)
         
     def load_client_script(self):
         try:
