@@ -1,5 +1,9 @@
 import { ServerAPI } from "decky-frontend-lib"
 import { v4 as uuidv4 } from "uuid"
+import { warnN } from "../lib/log"
+
+/** The keys main.py can send to a page (PAGE_KEYS there) */
+export type PageKey = 'Tab' | 'Enter' | 'PageUp' | 'PageDown' | 'ArrowLeft' | 'ArrowRight'
 class BackendService {
     serverApi: ServerAPI | null
     constructor() {
@@ -19,6 +23,12 @@ class BackendService {
         }
         const code = '(' + fn.toString() + ')' + `(${strArgs! ? strArgs.join(',') : ''})`
         return this.serverApi!.callPluginMethod('execute_in_target', { code, frontendId: id, run_async: async })
+    }
+
+    /** Presses a key in a tab's page. Steam's controller keyboard would type into whatever Steam has focused. */
+    async sendKey(id: string, key: PageKey, shift = false) {
+        const res = await this.serverApi!.callPluginMethod('send_key', { frontendId: id, key, shift })
+        if (!res.success) warnN('Backend Service', `Couldn't send ${shift ? 'Shift+' : ''}${key} to the page:`, res.result)
     }
 
     async setMainTab() {

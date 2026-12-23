@@ -9,6 +9,7 @@ import { searchBarState } from '../patches/searchBarPatch'
 import { MicIcon } from '../components/MicIcon'
 import { killBrowser, maxLifetimeReplacePatch } from '../lib/utils'
 import { ReactElement } from 'react'
+import { backendService } from './BackendService'
 
 interface Tab extends Omit<_Tab, 'content'> {
     content: ReactElement;
@@ -86,18 +87,13 @@ export default class BrowserTabHandler {
             onButtonDown: (evt: GamepadEvent) => {
                 switch (evt.detail.button) {
                     case GamepadButton.REAR_LEFT_LOWER:
-                        //right shift (left shift + tab will open main menu)                                                                       )
-                        SteamClient.Input.ControllerKeyboardSetKeyState(105, true)
-                        //tab
-                        SteamClient.Input.ControllerKeyboardSetKeyState(43, true)
-                        SteamClient.Input.ControllerKeyboardSetKeyState(43, false)
-                        SteamClient.Input.ControllerKeyboardSetKeyState(105, false)
+                        //previous link
+                        backendService.sendKey(id, 'Tab', true)
                         break
 
                     case GamepadButton.REAR_RIGHT_LOWER:
-                        //tab
-                        SteamClient.Input.ControllerKeyboardSetKeyState(43, true)
-                        SteamClient.Input.ControllerKeyboardSetKeyState(43, false)
+                        //next link
+                        backendService.sendKey(id, 'Tab')
                         break
 
                     case GamepadButton.TRIGGER_LEFT:
