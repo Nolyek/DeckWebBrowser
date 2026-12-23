@@ -49,6 +49,8 @@ export const BrowserStyling: VFC<{}> = () => {
         align-items: flex-end;
         gap: 2px;
         justify-content: flex-start !important;
+        /* Room between the L1 / R1 icons and the tabs */
+        padding: 0 12px !important;
     }
     .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.TabRow},
     .${classes.tabbedBrowserContainer} .${gamepadTabbedPageClasses.TabsRowScroll},
