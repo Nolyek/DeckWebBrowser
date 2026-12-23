@@ -5,7 +5,7 @@ import { PluginIcon } from "./components/native-components/PluginIcon";
 import { appendStyles } from "./components/styling";
 import { TabbedBrowser } from "./components/TabbedBrowser";
 import { tabManager } from "./classes/TabManager";
-import { registerSteamMenu } from "./steamMenu";
+import { registerSteamMenu, steamMenuStatus } from "./steamMenu";
 import { BrowserMenuIcon, BrowserMenuLabel } from "./components/BrowserMenuEntry";
 import { settingsManager } from "./classes/SettingsManager";
 import { favoritesManager } from "./classes/FavoritesManager";
@@ -32,14 +32,21 @@ export default definePlugin((serverApi: ServerAPI) => {
         if (!unloaded) appendStyles(getSPWindow())
     })()
     // Shared with Steamcord, which uses order 10, so Browser comes right after it
-    const unregisterMenu = registerSteamMenu({
+    const menuEntry = {
         id: 'webbrowser',
         route: routePath,
         // The menu renders any label; the shared module's type says string only because its other users pass one
         label: <BrowserMenuLabel label='Browser' /> as unknown as string,
         icon: <BrowserMenuIcon />,
         order: 20,
-    })
+    }
+    let unregisterMenu = registerSteamMenu(menuEntry)
+    // The shared module stops looking for Steam's menu after 60 seconds, for example when Decky reloads every plugin
+    // while its own settings are open, and then the Browser and Steamcord entries stay missing. Registering again
+    // starts a new search, and does nothing while the module is working.
+    const menuRetry = setInterval(() => {
+        if (!unloaded && steamMenuStatus() === 'unavailable') unregisterMenu = registerSteamMenu(menuEntry)
+    }, 30000)
     patchSearchBar()
     const unregisterOnResume = registerForOnResumeFromSuspend(patchSearchBar).unregister
     const unregisterForAppLifetime = SteamClient.GameSessions.RegisterForAppLifetimeNotifications(patchSearchBar).unregister
@@ -51,6 +58,7 @@ export default definePlugin((serverApi: ServerAPI) => {
         onDismount() {
             serverApi.routerHook.removeRoute(routePath);
             unloaded = true
+            clearInterval(menuRetry)
             unregisterMenu()
             unpatchSearchBar()
             unregisterOnResume()
