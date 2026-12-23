@@ -1,4 +1,5 @@
 import { definePlugin, ServerAPI, sleep, staticClasses } from "decky-frontend-lib";
+import { useEffect } from "react";
 import { getSPWindow, pluginName, routePath } from "./init";
 import { QAMContent } from "./components/QAMContent";
 import { PluginIcon } from "./components/native-components/PluginIcon";
@@ -16,6 +17,13 @@ import { error } from './lib/log';
 import { initApi, removeApi } from './classes/Api';
 import { registerForOnResumeFromSuspend } from './lib/SleepManager';
 
+// The address bar patch gives up if Steam's header can't be found while the plugin loads, as when Decky reloads plugins
+// while its settings are open. Steam's header is there once the browser opens, so try again then.
+const BrowserRoute = () => {
+    useEffect(() => { if (searchBarState.patchFailed) patchSearchBar() }, [])
+    return <TabbedBrowser tabManager={tabManager} />
+}
+
 export default definePlugin((serverApi: ServerAPI) => {
     backendService.init(serverApi)
     backendService.setMainTab()
@@ -25,7 +33,7 @@ export default definePlugin((serverApi: ServerAPI) => {
     favoritesManager.init()
     initApi();
 
-    serverApi.routerHook.addRoute(routePath, () => { return <TabbedBrowser tabManager={tabManager} /> })
+    serverApi.routerHook.addRoute(routePath, () => <BrowserRoute />)
     let unloaded = false
     ;(async () => {
         for (let t = 0; !unloaded && !getSPWindow() && t < 60000; t += 500) await sleep(500)

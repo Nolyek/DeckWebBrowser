@@ -7,7 +7,7 @@ import { getReactTree, routePath } from "../init"
 import { logN } from '../lib/log'
 import { browserClasses, searchBarClasses } from '../lib/staticClasses'
 
-export const searchBarState = { useFallbackSearch: true, isInitPatched: false, hasCrashed: false, rootNodeOriginal: ((() => { }) as (props: any) => any) }
+export const searchBarState = { useFallbackSearch: true, isInitPatched: false, hasCrashed: false, patchFailed: false, rootNodeOriginal: ((() => { }) as (props: any) => any) }
 
 // Steam internals the custom search bar depends on; any of these can disappear after a client update
 const getMissingDependencies = () => Object.entries({ FocusableInput, searchBarClasses, browserClasses }).flatMap(([name, dep]) => dep ? [] : name)
@@ -15,6 +15,7 @@ const getMissingDependencies = () => Object.entries({ FocusableInput, searchBarC
 export let unpatchSearchBar: () => void = () => { }
 export const patchSearchBar = async () => {
     searchBarState.useFallbackSearch = true
+    searchBarState.patchFailed = false
     let searchBarRootNode: any
     let t = 0
     while (!searchBarRootNode) {
@@ -22,6 +23,8 @@ export const patchSearchBar = async () => {
         if (searchBarRootNode) continue
         if (t >= 20000) {
             logN('Search Bar Patch', `Failed to find search bar root node after ${t / 1000} sec.`)
+            // Opening the browser tries again (see TabbedBrowser)
+            searchBarState.patchFailed = true
             return
         }
         t += 200
